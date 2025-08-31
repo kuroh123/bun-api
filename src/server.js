@@ -12,12 +12,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Database connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/bun_api', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('Connected to MongoDB'))
-.catch((error) => console.error('MongoDB connection error:', error));
+const uri = process.env.ATLAS_URI;
+mongoose.connect(uri, { useNewUrlParser: true, dbName: process.env.DB_NAME });
+mongoose.set("strictQuery", true);
+const connection = mongoose.connection;
+connection.once("open", () => {
+  console.log("Connected to database");
+});
+
 
 // Routes
 const grievanceRoutes = require('./routes/grievanceRoutes');
